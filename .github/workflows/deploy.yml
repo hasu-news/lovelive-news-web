@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
+    inputs:
+      test_discord:
+        description: "디스코드 웹훅 테스트 메시지 1건 보내기"
+        type: boolean
+        required: false
+        default: false
   push:
     branches: [ main ]
 
@@ -32,6 +38,22 @@ jobs:
           unzip -o lovelive-news-site.zip -d _src
           cp _src/lovelive-news-site/index.html _src/lovelive-news-site/news.json _src/lovelive-news-site/.nojekyll _site/
           python3 _src/lovelive-news-site/scripts/update_news.py --out _site/news.json || echo "kept existing news.json"
+      - name: Post new items to Discord
+        if: ${{ github.event.inputs.test_discord != 'true' }}
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python3 .github/scripts/post_discord.py \
+            --new _site/news.json \
+            --old-url https://hasu-news.github.io/lovelive-news-web/news.json \
+            --old-file _src/lovelive-news-site/news.json
+      - name: Send Discord test message (manual run)
+        if: ${{ github.event.inputs.test_discord == 'true' }}
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 .github/scripts/post_discord.py --test
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
