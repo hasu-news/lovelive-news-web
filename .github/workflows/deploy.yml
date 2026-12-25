@@ -30,8 +30,8 @@ jobs:
       - run: |
           mkdir -p _site _src
           unzip -o lovelive-news-site.zip -d _src
-          cp _src/index.html _src/news.json _src/.nojekyll _site/
-          python3 _src/scripts/update_news.py --out _site/news.json || echo "kept existing news.json"
+          cp _src/lovelive-news-site/index.html _src/lovelive-news-site/news.json _src/lovelive-news-site/.nojekyll _site/
+          python3 _src/lovelive-news-site/scripts/update_news.py --out _site/news.json || echo "kept existing news.json"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
